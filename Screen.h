@@ -4,8 +4,7 @@
 
 const int width = 640;
 const int height = 480;
-const int wscale = 2;
-const int hscale = 2;
+const int scale = 2;
 
 class Screen{
     SDL_Event e;
@@ -16,8 +15,8 @@ class Screen{
     Screen()
     {
         SDL_Init(SDL_INIT_VIDEO);
-        SDL_CreateWindowAndRenderer("bricks",width * hscale,height * hscale, 0, &window, &renderer);
-        SDL_SetRenderScale(renderer,wscale,hscale);
+        SDL_CreateWindowAndRenderer("bricks",width * scale,height * scale, 0, &window, &renderer);
+        SDL_SetRenderScale(renderer,scale,scale);
     }
 
     void pixel(float x, float y)
@@ -38,6 +37,11 @@ class Screen{
             SDL_RenderPoint(renderer,point.x,point.y);
         }
         SDL_RenderPresent(renderer);
+    }
+
+    void clear()
+    {
+        points.clear();
     }
 
     void input()
