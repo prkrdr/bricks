@@ -6,24 +6,40 @@ const int width = 640;
 const int height = 480;
 const int scale = 2;
 
+struct color
+    {
+        int r,g,b,a;
+    };
+struct point
+    {
+        float x,y;
+        int r,g,b,a;
+    };
+
 class Screen{
-    SDL_Event e;
     SDL_Window * window;
     SDL_Renderer * renderer;
-    std::vector<SDL_FPoint> points;
+    SDL_Event e;
+    std::vector<struct point> points;
     public:
+
+    SDL_Event * eptr;
+
     Screen()
     {
         SDL_Init(SDL_INIT_VIDEO);
         SDL_CreateWindowAndRenderer("bricks",width * scale,height * scale, 0, &window, &renderer);
         SDL_SetRenderScale(renderer,scale,scale);
     }
-
-    void pixel(float x, float y)
+    void pixel(float x, float y,struct color c)
     {
-        struct SDL_FPoint p;
+        struct point p;
         p.x = x;
         p.y = y;
+        p.r = c.r;
+        p.g = c.g;
+        p.b = c.b;
+        p.a = c.a;
         points.push_back(p);
     }
     
@@ -32,9 +48,10 @@ class Screen{
         SDL_SetRenderDrawColor(renderer,0,0,0,255);
         SDL_RenderClear(renderer);
         SDL_SetRenderDrawColor(renderer,255,255,255,255);
-        for(struct SDL_FPoint point : points)
+        for(struct point p : points)
         {
-            SDL_RenderPoint(renderer,point.x,point.y);
+            SDL_SetRenderDrawColor(renderer,p.r,p.g,p.b,p.a);
+            SDL_RenderPoint(renderer,p.x,p.y);
         }
         SDL_RenderPresent(renderer);
     }
@@ -46,13 +63,6 @@ class Screen{
 
     void input()
     {
-        while(SDL_PollEvent(&e))
-        {
-            if(e.type == SDL_EVENT_QUIT)
-            {
-                SDL_Quit();
-                exit(0);
-            }
-        }
+        SDL_PollEvent(eptr);
     }
 };
