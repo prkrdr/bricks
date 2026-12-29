@@ -4,7 +4,7 @@ CFLAGS =  -std=c++20 -F /Library/Frameworks -framework SDL3 -Wl,-rpath,/Library/
 
 TARGET = main
 
-SRC = spincube.cpp
+SRC = bricks.cpp
 
 EX = bricks
 

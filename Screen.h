@@ -65,4 +65,7 @@ class Screen{
     {
         SDL_PollEvent(eptr);
     }
+
+    int getHeight(){return height;}
+    int getWidth(){return width;}
 };
