@@ -6,10 +6,20 @@ TARGET = main
 
 SRC = bricks.cpp
 
+DEMO = cube.cpp
+
 EX = bricks
+ED = spin
 
 all: 
 	$(CPR) $(SRC) $(CFLAGS) -o $(EX)
 
 clean:
 	rm -f $(EX) *.o
+
+run:
+	$(CPR) $(SRC) $(CFLAGS) -o $(EX)
+	./$(EX)
+
+demo:
+	$(CPR) $(DEMO) $(CFLAGS) -o $(ED)

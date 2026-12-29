@@ -80,9 +80,9 @@ void handle_input(SDL_Event * e)
             switch(e->key.key)
             {
                 case SDLK_X: case SDLK_Y: case SDLK_Z:
-                    x = (e->key.key == SDLK_X ? 0.01 : 0);
-                    y = (e->key.key == SDLK_Y ? 0.01 : 0);
-                    z = (e->key.key == SDLK_Z ? 0.01 : 0);
+                    x = (e->key.key == SDLK_X ? 1 : 0);
+                    y = (e->key.key == SDLK_Y ? 1 : 0);
+                    z = (e->key.key == SDLK_Z ? 1 : 0);
                     c = calcCentroid(points);
                     for(voxel& p : points)
                     {

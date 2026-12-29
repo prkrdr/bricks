@@ -2,8 +2,8 @@
 #include <SDL3/SDL_main.h>
 #include <vector>
 
-const int width = 640;
-const int height = 480;
+const int width = 600;
+const int height = width/2;
 const int scale = 2;
 
 struct color
@@ -28,14 +28,14 @@ class Screen{
     Screen()
     {
         SDL_Init(SDL_INIT_VIDEO);
-        SDL_CreateWindowAndRenderer("bricks",width * scale,height * scale, 0, &window, &renderer);
+        SDL_CreateWindowAndRenderer("bricks",width*scale,height*scale, 0, &window, &renderer);
         SDL_SetRenderScale(renderer,scale,scale);
     }
     void pixel(float x, float y,struct color c)
     {
         struct point p;
         p.x = x;
-        p.y = y;
+        p.y = this->getHeight() - y;//flip y over the halfway point because y is measured from the top corner
         p.r = c.r;
         p.g = c.g;
         p.b = c.b;
