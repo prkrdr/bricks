@@ -20,17 +20,7 @@ void handle_input(SDL_Event * e, struct Shape * shape)
                     {
                         x = (e->key.key == SDLK_DOWN ? -deg : deg);
                     }
-                    c = shape->centroid;
-                    for(voxel& p : shape->points)
-                    {
-                        p.x -= c.x;
-                        p.y -= c.y;
-                        p.z -= c.z;
-                        rotatePoint(p, x, y, 0);
-                        p.x += c.x;
-                        p.y += c.y;
-                        p.z += c.z;
-                    }
+                    rotateShape(*shape,x,y,0);
                 break;
                 
                 case SDLK_C:

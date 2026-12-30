@@ -6,6 +6,7 @@
  #define yellow {255,255,0,255}
  #define white {255,255,255,255};
  #define black {0,0,0,0};
+ #define gray {100,100,100,100};
 
 struct vec3
 {
@@ -14,20 +15,34 @@ struct vec3
 struct connection
 {
     int a,b;
-    color color = {0,0,0};
+    color color = {0,0,0,0};
 };
 struct voxel
 {
     float x,y,z;
-    color color = {0,0,0};
+    color color = {0,0,0,0};
+};
+
+// note: points MUST be pushed to verts array in adjacent order!
+// pushing two diagonal points will result in errors in rendering
+// due to incorrect triangle calculation;
+struct face
+{
+    std::vector<int> verts;
+    color color = {0,0,0,0};
 };
 
 class Shape{
     public:
     std::vector<voxel> points;
-    std::vector<int> v_points;//v_points are "vanity" points that are treated as blank when assessing rotation
     std::vector<connection> conns;
+
+    //vanity points and vanity connections will alays be drawn behind of other points and connections
+    std::vector<voxel> v_points;//v_points are "vanity" points that are treated as blank when assessing rotation
+    std::vector<connection> v_conns;
     struct color lColor;
+
+    std::vector<face> faces;
     vec3 centroid;
 
     Shape()
@@ -84,6 +99,16 @@ void rotateShape(Shape& s, float x, float y, float z)
     vec3 c = {0,0,0};
     c = calcCentroid(s.points);
     for(voxel& p : s.points)
+    {
+        p.x -= c.x;
+        p.y -= c.y;
+        p.z -= c.z;
+        rotatePoint(p,x, y, z);
+        p.x += c.x;
+        p.y += c.y;
+        p.z += c.z;
+    }
+    for(voxel& p : s.v_points)
     {
         p.x -= c.x;
         p.y -= c.y;

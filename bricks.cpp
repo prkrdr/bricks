@@ -7,7 +7,7 @@ const int dScale = 2;
 
 struct Shape * activeShape;
 
-void line(Screen& screen, float sx, float sy, float ex, float ey, struct color c)
+void drawLine(Screen& screen, float sx, float sy, float ex, float ey, struct color c)
 {
     float dx,dy;
     dx = ex-sx;
@@ -16,7 +16,7 @@ void line(Screen& screen, float sx, float sy, float ex, float ey, struct color c
     float angle = std::atan2(dy,dx);
     
     for(int i =0; i < length*dScale; i++){
-        screen.pixel(sx + std::cos(angle) * i / dScale,
+        screen.drawPixel(sx + std::cos(angle) * i / dScale,
                      sy + std::sin(angle) * i / dScale,
                     c);
     }
@@ -26,22 +26,27 @@ void makeGrid(Shape& grid, Screen& screen, int gstart, int gend, int ggap)
 {
     connection c;
     int pi = 0;
+    int vpi = 0;
+
+    face floor;
+    floor.color = gray;
 
     //make guides
     voxel gs,ge;
     gs.y = screen.getHeight()/2;
-    gs.x = gstart;
-    gs.z = gend-gstart;
+    gs.x = gstart-5;
+    gs.z = gend-gstart +5;
     gs.color = green;
     ge = gs;
     ge.y+= 20;
-    grid.points.push_back(gs);
-    grid.points.push_back(ge);
-    c = {pi,pi+1};
+    grid.v_points.push_back(gs);
+    grid.v_points.push_back(ge);
+    c = {vpi,vpi+1};
     c.color = green;
-    grid.conns.push_back(c);
-    pi+=2;
+    grid.v_conns.push_back(c);
+    vpi+=2;
 
+    
     for(int i = 0; i <= gend-gstart; i+=ggap)
     {
         //make near and far edge points
@@ -57,22 +62,26 @@ void makeGrid(Shape& grid, Screen& screen, int gstart, int gend, int ggap)
         far.y = screen.getHeight()/2;
         grid.points.push_back(near);
         grid.points.push_back(far);
+
+        //push corner points to the floor
+        if(i == 0){floor.verts.push_back(pi);}
+        else if(i == gend - gstart){floor.verts.push_back(pi+1);}
         //make connections between edgepoints
         c = {pi,pi+1};
         grid.conns.push_back(c);
         pi+=2;
         //add markers above edge points
         voxel mark;
-        for(int i = 1; i < 4; i++)
+        for(int i = 1; i < 3; i++)
         {
             mark = near;
             mark.y+=i;
-            grid.points.push_back(mark);
-            pi++;
+            grid.v_points.push_back(mark);
+            vpi++;
             mark = far;
             mark.y+=i;
-            grid.points.push_back(mark);
-            pi++;
+            grid.v_points.push_back(mark);
+            vpi++;
         }
 
         //make left and right end points
@@ -87,26 +96,62 @@ void makeGrid(Shape& grid, Screen& screen, int gstart, int gend, int ggap)
         grid.points.push_back(left);
         grid.points.push_back(right);
         //make connections between
+
+        //push corner points to floor
+        if(i == 0){floor.verts.push_back(pi+1);}
+        else if(i == gend - gstart){floor.verts.push_back(pi);}
+
         c = {pi,pi+1};
         c.color = grid.lColor;
         grid.conns.push_back(c);
         pi+=2;
         //add extra markers above
-        for(int i = 1; i < 4; i++)
+        for(int i = 1; i < 3; i++)
         {
             mark = left;
             mark.y+=i;
-            grid.points.push_back(mark);
-            pi++;
+            grid.v_points.push_back(mark);
+            vpi++;
             mark = right;
             mark.y+=i;
-            grid.points.push_back(mark);
-            pi++;
+            grid.v_points.push_back(mark);
+            vpi++;
         }
     }
     grid.centroid = calcCentroid(grid.points);
+    grid.faces.push_back(floor);
 }
 
+void getTriOrder(face f, int n, int v[])
+{
+    //this method will only work for polygonal faces
+    for(int i = 0; i < n; i+=3)
+    {
+        v[i] = 0;
+        v[i+1] = (i/3)+1;
+        v[i+2] = (i/3)+2;
+    }
+}
+
+void fillFaces(Shape& shape, Screen& screen)
+{
+    printf("filling faces...\n");
+    int ni = 0;
+
+    for(face& f : shape.faces)
+    {
+        std::vector<float> vects;
+        for(int v : f.verts)
+        {
+            vects.push_back(shape.points[v].x);
+            vects.push_back(shape.points[v].y);
+        }
+        ni = (f.verts.size()-2) * 3;
+        int inds[ni];
+        getTriOrder(f, ni, inds);
+        screen.drawFace(vects, f.verts.size(), inds, ni, &(f.color));
+    }
+}
 int main()
 {
     Screen screen;
@@ -122,17 +167,29 @@ int main()
     {
         //draw grid
         activeShape = &grid;
-        for(connection& c : grid.conns)
+        for(connection& c : activeShape->v_conns)
         {
-            line(screen, 
+            drawLine(screen, 
+                activeShape->v_points[c.a].x,activeShape->v_points[c.a].y,
+                activeShape->v_points[c.b].x,activeShape->v_points[c.b].y,
+                (c.color.a != 0 ? c.color : activeShape->lColor));//use color of connection if specified, otherwise use shape's lColor
+        }
+        for(voxel& p : activeShape->v_points)
+        {
+            screen.drawPixel(p.x,p.y,p.color);
+        }
+        for(connection& c : activeShape->conns)
+        {
+            drawLine(screen, 
                 activeShape->points[c.a].x,activeShape->points[c.a].y,
                 activeShape->points[c.b].x,activeShape->points[c.b].y,
                 (c.color.a != 0 ? c.color : activeShape->lColor));//use color of connection if specified, otherwise use shape's lColor
         }
-        for(voxel& p : grid.points)
+        for(voxel& p : activeShape->points)
         {
-            screen.pixel(p.x,p.y,p.color);
+            screen.drawPixel(p.x,p.y,p.color);
         }
+        fillFaces(grid,screen);
         screen.show();
         screen.clear();
         screen.input();
