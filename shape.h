@@ -6,7 +6,7 @@
  #define yellow {255,255,0,255}
  #define white {255,255,255,255};
  #define black {0,0,0,0};
- #define gray {100,100,100,100};
+ #define gray {160,160,160,50};
 
 struct vec3
 {

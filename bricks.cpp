@@ -32,17 +32,45 @@ void makeGrid(Shape& grid, Screen& screen, int gstart, int gend, int ggap)
     floor.color = gray;
 
     //make guides
-    voxel gs,ge;
-    gs.y = screen.getHeight()/2;
-    gs.x = gstart-5;
-    gs.z = gend-gstart +5;
-    gs.color = green;
-    ge = gs;
-    ge.y+= 20;
-    grid.v_points.push_back(gs);
-    grid.v_points.push_back(ge);
+    voxel gys,gye;
+    gys.y = screen.getHeight()/2;
+    gys.x = gstart-5;
+    gys.z = gend-gstart +5;
+    gys.color = green;
+    gye = gys;
+    gye.y+= 20;
+    grid.v_points.push_back(gys);
+    grid.v_points.push_back(gye);
     c = {vpi,vpi+1};
     c.color = green;
+    grid.v_conns.push_back(c);
+    vpi+=2;
+
+    voxel gxs,gxe;
+    gxs.y = screen.getHeight()/2;
+    gxs.x = gstart-5;
+    gxs.z = gend-gstart +5;
+    gxs.color = red;
+    gxe = gxs;
+    gxe.x+= 20;
+    grid.v_points.push_back(gxs);
+    grid.v_points.push_back(gxe);
+    c = {vpi,vpi+1};
+    c.color = red;
+    grid.v_conns.push_back(c);
+    vpi+=2;
+
+    voxel gzs,gze;
+    gzs.y = screen.getHeight()/2;
+    gzs.x = gstart-5;
+    gzs.z = gend-gstart +5;
+    gzs.color = blue;
+    gze = gzs;
+    gze.z-= 20;
+    grid.v_points.push_back(gzs);
+    grid.v_points.push_back(gze);
+    c = {vpi,vpi+1};
+    c.color = blue;
     grid.v_conns.push_back(c);
     vpi+=2;
 
@@ -135,16 +163,17 @@ void getTriOrder(face f, int n, int v[])
 
 void fillFaces(Shape& shape, Screen& screen)
 {
-    printf("filling faces...\n");
     int ni = 0;
 
     for(face& f : shape.faces)
     {
-        std::vector<float> vects;
+        float vects[8];
+        int i = 0;
         for(int v : f.verts)
         {
-            vects.push_back(shape.points[v].x);
-            vects.push_back(shape.points[v].y);
+            vects[i] = (shape.points[v].x);
+            vects[i+1] = (shape.points[v].y);
+            i+=2;
         }
         ni = (f.verts.size()-2) * 3;
         int inds[ni];
@@ -152,6 +181,7 @@ void fillFaces(Shape& shape, Screen& screen)
         screen.drawFace(vects, f.verts.size(), inds, ni, &(f.color));
     }
 }
+
 int main()
 {
     Screen screen;
@@ -163,6 +193,8 @@ int main()
     //rotate grid for startup
     rotateShape(grid,0,-135*deg,0);
     rotateShape(grid,30*deg,0,0);
+    char * title = (char *) "bricks";
+    int len = 6;
     while(true)
     {
         //draw grid
@@ -190,6 +222,7 @@ int main()
             screen.drawPixel(p.x,p.y,p.color);
         }
         fillFaces(grid,screen);
+        screen.drawText(title,len,screen.getWidth()/2,screen.getHeight() - 10,20,{255,255,255,255});
         screen.show();
         screen.clear();
         screen.input();
